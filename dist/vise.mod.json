@@ -1,0 +1,12 @@
+{
+  "schema": "vise.mod.v1",
+  "id": "vituning",
+  "name": "VItuning",
+  "version": "1.2",
+  "author": "PIOU",
+  "description": "VItuning by PIOU: suspension, wheels, stance, per-car performance and top-speed tuning for GTA VI; derived from VIStancer by Bepsi.",
+  "plugins": [
+    "plugins/VItuning.asi"
+  ],
+  "load_order": 0
+}
