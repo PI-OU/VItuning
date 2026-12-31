@@ -1,0 +1,205 @@
+# VItuning v1.1
+
+**Vehicle suspension, wheels, stance, and performance tuner for Grand Theft Auto VI**  
+**Custom build maintained by PIOU, based on VIStancer by Bepsi**
+
+> **Thank you for 1,000+ combined downloads** across GitHub, GTA6-Mods, and LibertyCity! Your feedback, clips, and bug reports continue to shape the project.
+>
+> **Project attribution:** VItuning is a custom derivative maintained by **PIOU**, based on **VIStancer by Bepsi**. The original MIT copyright and license are retained. This project is independent and is not affiliated with the original VStancer team or Rockstar Games.
+
+---
+
+## Requirements
+
+- **Game Build:** GTA VI (`1.0.2.1`)
+- **Runner:** Works with **VODKA** or **any Windows x64 / Linux Proton runner** running VISE `0.9.7+` (all runner-specific helpers such as `SDL3.dll` and `ViceHook.dll` are probed dynamically at runtime with clean fallbacks)
+- **Script Extender:** **VI Script Extender (VISE) `0.9.7` or newer** (ABI `1.4`+)
+  - Runs in **Frame-Generation Safe Mode** by default (`overlay_mode = external`), leaving AMD FSR Frame Generation, NVIDIA DLSS-G, Intel XeSS-FG, and HDR untouched (`enable_overlay = true` is only needed if you switch to `overlay_mode = vise_hud`)
+- **OS:** Windows 10 / 11 (64-bit)
+- **External Dependencies:** **None** — statically linked (`/MT`), standard Windows system DLLs only (`KERNEL32`, `USER32`, `GDI32`; `d2d1.dll` / `dwrite.dll` loaded on demand, no Visual C++ Redistributable required and zero conflict with VISE's `xinput1_4.dll` proxy)
+
+---
+
+## Installation
+
+### Option A — One-Click Installer (Recommended for VODKA)
+1. Download the **`VItuning-v1.1-windows-x64.zip`** artifact from the successful GitHub Actions run in your VItuning repository and extract it to any temporary folder.
+2. Double-click **`Install-VItuning.cmd`** (or run `powershell -ExecutionPolicy Bypass -File Install-VItuning.ps1`).
+3. The installer auto-detects your VODKA / VISE folder, checks `vise_core.dll` and `vise.ini`, preserves any existing `VItuning.ini` / `presets.ini`, and installs `plugins\VItuning.asi`.
+
+> To specify a custom runner directory manually:
+> ```powershell
+> powershell -ExecutionPolicy Bypass -File Install-VItuning.ps1 -TargetDir "C:\Path\To\VODKA"
+> ```
+> To uninstall cleanly (keeps your saved presets unless you also pass `-RemoveData`):
+> ```powershell
+> powershell -ExecutionPolicy Bypass -File Install-VItuning.ps1 -Uninstall
+> ```
+
+### Option B — VISE `1.0+` Manager (Drag & Drop)
+1. Download **`VItuning-v1.1-windows-x64.zip`** from the successful GitHub Actions run in your VItuning repository.
+2. Drag and drop the ZIP straight into **VISE Manager** — the included `vise.mod.json` (`vise.mod.v1`) installs VItuning as a single toggleable package.
+
+### Option C — Manual Installation
+1. Copy the contents of the **`plugins\`** folder into your VODKA / VISE **`plugins\`** directory (typically `%LOCALAPPDATA%\VODKA\plugins\`):
+   - `plugins\VItuning.asi`
+   - `plugins\VItuning.ini` *(skip if upgrading so your settings stay intact)*
+   - `plugins\VItuning\presets.ini` *(skip if upgrading so your saved cars stay intact)*
+2. Launch GTA VI through **VODKA** (with VISE enabled under **Mods → VISE**).
+3. Press **`Ctrl + [`** (or **`LB / L1 + D-Pad Down`** on controller) in-game to open VItuning.
+
+---
+
+## Features
+
+### Basic & Advanced UI Modes (`F` Key / `Y` / `Triangle` / `SETTINGS`)
+- **Basic Mode (`QUICK TUNE` | `SETTINGS`):** Clean single-page stance tuner with Quick Presets, synced Ride Height, Air Ride/Slam, Wheel Size, **Rim Size**, Wheel Width, Track Width, Camber, **Brake Customisation (Disc & Caliper Size)**, Save For THIS Car, Settle On Ground, Reset To Stock, and **Switch to Advanced Mode**.
+- **Advanced Mode (`SUSP` | `WHEELS` | `STANCE` | `PERF` | `PRESETS` | `INFO` | `SETTINGS`):** Full independent Front & Rear axle suspension, rim/tyre ratios, hub offsets, spring stiffness, shock damping, Custom Slots 1–5, live per-wheel telemetry, and per-vehicle performance controls.
+- **Full Last-Settings Persistence:** Press **`F`** (keyboard), **`Y` / `Triangle`** (controller), or toggle **`UI Mode`** in Quick Tune / Settings anytime — VItuning automatically remembers your last UI mode (`Basic` or `Advanced`), menu position (`Top-Left` or `Top-Right`), last active tab, accent colour, hotkeys, and controller bind across game restarts.
+
+### 1. Suspension Tab (Independent Front & Rear Axles + Axle Sync)
+- **Ride Height** (`-0.35 m` to `+0.50 m`) — adjusts spring ride height and recalculates suspension travel limits cleanly.
+- **Air Ride / Slam** (`-0.35 m` to `+0.50 m`) — hydraulic bypass offset for extreme slammed or lifted builds.
+- **Travel / Droop Extension** (`-0.20 m` to `+0.40 m`) — tune lower suspension travel for off-road crawlers or tight stance.
+- **Spring Stiffness** (`-5.00` to `+15.00`) — per-vehicle spring rate offset (doesn't corrupt other vehicles sharing handling data).
+- **Shock Damping** (`0.10x` to `4.00x`) — per-vehicle compression & rebound damping multiplier.
+- **Settle Vehicle On Ground** — snaps suspension cleanly onto the road surface after big height changes.
+
+### 2. Wheels Tab (Independent Front & Rear Axles)
+- **Wheel Size** (`45%` to `250%` of stock) — scales both visual wheel mesh and dynamic rolling `phBoundDisc` physics collider radius (zero ground clipping on oversized off-road tires).
+- **Rim Size / Sidewall Profile** (`45%` to `250%` of stock) — raise for low-profile rubber, lower for meaty drag/off-road sidewalls; preserves aftermarket 22" rims automatically when untouched.
+- **Lock Rim-to-Tyre Ratio** — optionally scales rim diameter proportionally when resizing outer wheel size.
+- **Wheel Width** (`40%` to `250%` of stock) — scales both visual and physics tyre/rim width (supports staggered drag/muscle setups).
+- **Brake Customisation Toggle (`ON` / `OFF`) + Separate Disc & Caliper Scaling** — independently scale Front/Rear **Brake Disc Size** (`50%` to `220%`) and **Brake Caliper Size** (`50%` to `220%`), persisted in presets and cleanly restored to stock when toggled off.
+- **Fix Burst Tyres & Refresh** / **Reset Wheel & Brake Sizes**.
+
+### 3. Stance Tab (Independent Front & Rear Axles)
+- **Track Width / Poke** (`-0.40 m` to `+0.40 m`) — push wheels outward or tuck inward (auto-mirrored left/right).
+- **Hub / Spacer Offset** (`-0.30 m` to `+0.30 m`) — fine-tune rim/hub offset relative to brake calipers (auto-mirrored left/right).
+- **Camber Angle** (`-45.0°` to `+45.0°`) — negative stance camber or positive tilt (auto-mirrored left/right).
+- **Copy Front → Rear Axle** & **Reset Full Vehicle to Stock**.
+
+### 4. Performance Tab (Per-Vehicle Engine & Speed Tuning)
+- **Engine Power** (`x1.00` to `x20.00`) and **Torque** (`x1.00` to `x2.50`) have separate sliders and are saved as separate per-vehicle factors. Each moves in `0.05x` steps; hold **Shift** (or the controller left trigger) for `0.01x` fine steps.
+- **Important engine limitation:** GTA VI 1.0.2.1 exposes one verified engine-output control, not separate physical power and torque channels. VItuning combines the two saved factors when applying that native value; the two sliders are independently adjustable UI factors, not two independent engine parameters.
+- **Top Speed Boost** (`+0%` to `+100%`) — applies a per-vehicle top-speed increase.
+- **Reset Performance to Stock** — clears all three performance values for the active vehicle.
+- Performance values are stored alongside suspension, wheel, and stance values in the same `[car:MODELHASH:PLATE]` or `[model:MODELHASH]` preset. Use **PRESETS → Save For THIS Car (Plate)** to persist the setup for only that plated vehicle. A model preset intentionally affects every vehicle of that model.
+
+### 5. Presets & Specific-Car Persistence
+- **Save For THIS Car (Plate):** Saves your setup to **`[car:MODELHASH:PLATE]`** in `plugins\VItuning\presets.ini`. Because personal/saved cars keep their unique license plate across saves and restarts, **only that specific car** gets the saved complete setup (including performance tuning) — NPC traffic cars of the same model remain stock.
+- **Auto-Restore on Enter & On Foot:** Automatically restores saved personal cars when you get in **and** checks your last/personal vehicle while on foot so your parked car restores its saved setup when you load a save or walk back up to it.
+- **Model-Wide Presets:** Optionally save a fallback preset for all vehicles sharing a model hash (`Save For All Of This Model`).
+- **8 Built-in Presets:** `Stock`, `Flush Street`, `Slammed / Stance`, `Drift Spec`, `Track / Time Attack`, `Donk / Big Rims`, `Off-Road / Crawler`, and `Carolina Squat`.
+- **5 Custom Slots:** Save (`Right`) and load (`Enter` / `Left`) portable setups to apply to any vehicle.
+
+### 6. White Glass UI & Live Hotkey Rebinding (`SETTINGS` Tab)
+- **Compact White Glass (`460px`):** Keeps the original panel/header/footer transparency (`85%` / `89%` / `88%`), uses black typography, and defaults to **Blush Pink `#F8CBDB`** accents. Includes **Top-Left / Top-Right docking (`Menu Position`)**, a right-edge scrollbar, and optional alternate accent colours saved to `VItuning.ini`.
+- **Live Press-Any-Key & Controller Rebinding:** Rebind both your **Keyboard Menu Hotkey** (`Ctrl + [` default) and **Controller Menu Bind** (`LB + Down` / `L1 + Down` default — supports single buttons, any multi-button combo, 11 quick presets, or `Disabled`) directly inside **SETTINGS** (`Esc` cancels), auto-saved to `VItuning.ini`.
+- **Camera-Friendly Control Lock:** Blocks driving, actions, phone, and pause menu while VItuning is open — **while keeping Mouse and Right Stick camera orbit 100% free** so you can inspect fitment from any angle.
+- **Frame-Generation & Multi-Plugin Safe:** External Direct2D + DirectWrite overlay with cached brushes, zero DX12 `Present` hooks, and chained lock-free `WH_KEYBOARD_LL` keyboard input so VItuning runs seamlessly alongside [VIInversePower](https://github.com/Bepsiii/VIInversePower) and other external-overlay VISE plugins.
+
+### 7. Live Info Tab
+- Real-time per-wheel telemetry (`FL`/`FR`/`RL`/`RR` tyre radius, rim radius, width, camber, ride height, air-ride, track offset, live suspension compression bar, and damping) plus upstream VIStancer credits and disclaimer.
+
+---
+
+## Controls
+
+| Action | Keyboard | Xbox Controller | PlayStation (SDL3) |
+|---|---|---|---|
+| **Open / Close Menu** | `Ctrl + [` *(rebindable in SETTINGS)* | `LB + D-Pad Down` *(rebindable in SETTINGS)* | `L1 + D-Pad Down` *(rebindable in SETTINGS)* |
+| **Switch Tabs** | `Q` / `E` or `Tab` | `LB` / `RB` | `L1` / `R1` |
+| **Navigate Rows** | `Up` / `Down` or Num `8` / `2` | `D-Pad` or `Left Stick` | `D-Pad` or `Left Stick` |
+| **Adjust Slider** | `Left` / `Right` or Num `4` / `6` | `D-Pad` or `Left Stick` | `D-Pad` or `Left Stick` |
+| **Fine Step (0.2x)** | Hold `Shift` | Hold `LT` | Hold `L2` |
+| **Fast Step (3.0x)** | Hold `Ctrl` | Hold `RT` | Hold `R2` |
+| **Switch Basic / Advanced Mode** | `F` | `Y` | `Triangle` |
+| **Reset Selected Slider** | `R` | `X` | `Square` |
+| **Accept / Toggle** | `Enter` / `Space` / Num `5` | `A` | `Cross` |
+| **Close Menu** | `Backspace` / `Esc` / `Ctrl + [` | `B` | `Circle` |
+| **Orbit Camera** | `Mouse` | `Right Stick` | `Right Stick` |
+
+---
+
+## Build from Source (Windows x64)
+
+Requirements: Windows 10/11, PowerShell, and Visual Studio 2022 Build Tools (or Visual Studio 18 Insiders) with the **Desktop development with C++** workload.
+
+From the project directory, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+To compile the plugin and create the Windows x64 release ZIP:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Package
+```
+
+The build script creates `build\VItuning.asi`; `-Package` also stages the installer, default settings, and documentation under `release\`.
+
+---
+
+## Configuration (`plugins\VItuning.ini`)
+
+```ini
+[vituning]
+ui_mode = advanced
+menu_position = left
+menu_key = Ctrl+[
+pad_menu_bind = LB+Down
+accent_color = magenta
+tab_order_version = 2
+theme_version = 2
+overlay_mode = external
+auto_apply_cars = true
+auto_apply_models = true
+lock_sidewall = true
+lock_controls = true
+```
+
+- **`menu_key`:** Any keyboard key or modifier combo (default `Ctrl+[`; rebindable live in **SETTINGS**, backwards-compatible with legacy `toggle_vk`).
+- **`pad_menu_bind`:** Any single controller button, multi-button combo (`LB+Down`, `RB+Left`, `LB+RB`, `L3+R3`, `Back+Down`, etc.), or `Disabled` (rebindable live in **SETTINGS** via Left/Right preset cycling or Enter/A live capture).
+- **`accent_color`:** `cyan`, `magenta`, `amber`, `white`, `mint`, `red`, `blue`, or `violet` (live-switchable in **SETTINGS**).
+- **`overlay_mode`:** `external` *(default — Frame-Generation-safe transparent Direct2D/DirectWrite overlay)* or `vise_hud` *(in-process VISE DX12 HUD hook for exclusive fullscreen or ReShade)*.
+
+---
+
+## VISE Event Bus API (For Other Mods / Luau Scripts)
+
+For backwards compatibility, VItuning still subscribes to the original VISE event identifiers:
+- `vistancer:toggle` — toggles the overlay menu open/closed
+- `vistancer:reset` — resets the current vehicle back to its captured stock snapshot
+- `vistancer:preset` — payload `"0"`..`"7"` applies the matching built-in preset
+
+---
+
+## Troubleshooting
+
+- **Menu doesn't appear when pressing `Ctrl + [`:**
+  1. Confirm VISE is enabled in VODKA (**Mods → VISE**). If you play in exclusive fullscreen or with ReShade, try setting `overlay_mode = vise_hud` in `plugins\VItuning.ini` (and ensure `enable_overlay = true` in `vise.ini`).
+  2. Open `vise.log` in your VODKA folder and look for `[VItuning] Loaded v1.1 custom build by PIOU` and `multi-plugin WH_KEYBOARD_LL input ready`.
+  3. Make sure no older `VStancerVI.asi` remains alongside `VItuning.asi`.
+- **"Build mismatch" in `INFO` / `vise.log`:**
+  - VItuning verifies all 18 GTA VI `1.0.2.1` function prologues before touching any game memory so it will never crash on an unsupported game update.
+- **Want to verify your download?**
+  - Compare `VItuning.asi` against `SHA256SUMS.txt` using `certutil -hashfile plugins\VItuning.asi SHA256`.
+
+---
+
+## Credits & Disclaimer
+
+- **Original project author:** **Bepsi** ([GitHub](https://github.com/Bepsiii) | [LibertyCity](https://libertycity.net/user/Bepsi/))
+- **Custom fork / UI branding maintainer:** **PIOU**
+- **Build downloads:** Obtain VItuning builds from the Actions artifacts or Releases of the repository hosting this custom fork.
+- **Built for:** VI Script Extender (VISE) & VODKA
+- **Disclaimer:** VItuning is an independent derivative maintained by **PIOU**, based on VIStancer by **Bepsi**. It is not affiliated with, endorsed by, or associated with the original VStancer team or Rockstar Games.
+- **License:** MIT License (see `LICENSE.txt`).
+
+## Build online with GitHub Actions (Windows cloud runner)
+
+This source package includes `.github/workflows/build-windows.yml`. Put the **contents** of this folder at the root of a GitHub repository (including the hidden `.github` folder), then push to `main` or `master`, or start the workflow manually from the repository's **Actions** tab. GitHub Actions runs the build on a Windows Server 2022 runner with Visual Studio Build Tools, then uploads the compiled `.asi` and release ZIP as a workflow artifact.
+
+The workflow initializes MSVC with `ilammy/msvc-dev-cmd`, then the build script uses that configured compiler environment (or `vswhere.exe` for local builds). No VISE installation is needed on the cloud runner; the VISE headers are included in `sdk/vise`.
