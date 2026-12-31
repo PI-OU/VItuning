@@ -3,8 +3,6 @@
 **Vehicle suspension, wheels, stance, and performance tuner for Grand Theft Auto VI**  
 **Custom build maintained by PIOU, based on VIStancer by Bepsi**
 
-> **Thank you for 1,000+ combined downloads** across GitHub, GTA6-Mods, and LibertyCity! Your feedback, clips, and bug reports continue to shape the project.
->
 > **Project attribution:** VItuning is a custom derivative maintained by **PIOU**, based on **VIStancer by Bepsi**. The original MIT copyright and license are retained. This project is independent and is not affiliated with the original VStancer team or Rockstar Games.
 
 ---
