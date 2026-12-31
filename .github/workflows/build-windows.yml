@@ -1,1 +1,32 @@
+name: Build VIStancer Performance
 
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-2022
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Compile plugin and create release ZIP
+        shell: pwsh
+        run: .\build.ps1 -Package
+
+      - name: Upload compiled files
+        uses: actions/upload-artifact@v7
+        with:
+          name: VIStancer-v1.5.0-windows-x64
+          path: |
+            build/VIStancer.asi
+            release/VIStancer-v1.5.0-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
