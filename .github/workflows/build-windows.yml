@@ -1,0 +1,37 @@
+name: Build VItuning Performance
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-2022
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up MSVC x64 environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile plugin and create release ZIP
+        shell: pwsh
+        run: .\build.ps1 -Package -Version 1.2
+
+      - name: Upload compiled files
+        uses: actions/upload-artifact@v4
+        with:
+          name: VItuning-v1.2-windows-x64
+          path: |
+            build/VItuning.asi
+            release/VItuning-v1.2-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
